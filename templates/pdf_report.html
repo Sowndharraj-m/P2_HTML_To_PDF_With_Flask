@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Tuition Fee Report</title>
+    <style>
+        /* PDF Report Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+            background: white;
+        }
+
+        .report-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .report-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #6366f1;
+            margin-bottom: 25px;
+        }
+
+        .report-header h1 {
+            font-size: 28px;
+            color: #6366f1;
+            margin-bottom: 5px;
+        }
+
+        .report-header p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .report-header .logo {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* Statistics Cards */
+        .stats-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #6366f1;
+        }
+
+        .stat-box.total {
+            border-left-color: #6366f1;
+        }
+
+        .stat-box.fees {
+            border-left-color: #f59e0b;
+        }
+
+        .stat-box.paid {
+            border-left-color: #10b981;
+        }
+
+        .stat-box.balance {
+            border-left-color: #ef4444;
+        }
+
+        .stat-box h3 {
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 3px;
+        }
+
+        .stat-box p {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        /* Table Section */
+        .table-section {
+            margin-bottom: 25px;
+        }
+
+        .table-section h2 {
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .students-table th {
+            background: #6366f1;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 10px;
+        }
+
+        .students-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .students-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .students-table tbody tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-done {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Amount Styling */
+        .amount {
+            font-weight: 600;
+        }
+
+        .amount-fee {
+            color: #1e293b;
+        }
+
+        .amount-paid {
+            color: #10b981;
+        }
+
+        .amount-balance {
+            color: #ef4444;
+        }
+
+        .amount-zero {
+            color: #10b981;
+        }
+
+        /* Footer */
+        .report-footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #e2e8f0;
+            text-align: center;
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        /* Print Button - Only shows in browser */
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .print-btn:hover {
+            background: #4f46e5;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 12px 24px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #475569;
+        }
+
+        @media print {
+
+            .print-btn,
+            .back-btn {
+                display: none !important;
+            }
+
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
+        /* Summary Row */
+        .summary-row {
+            background: #f1f5f9 !important;
+            font-weight: 700;
+        }
+
+        .summary-row td {
+            border-top: 2px solid #6366f1;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Browser Buttons (Hidden in PDF) -->
+    <a href="/" class="back-btn">← Back to Dashboard</a>
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+    <div class="report-container">
+        <!-- Header -->
+        <div class="report-header">
+            <div class="logo">🎓</div>
+            <h1>Student Tuition Fee Report</h1>
+            <p>Generated on: {{ generated_date }}</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-section">
+            <div class="stat-box total">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+            <div class="stat-box fees">
+                <h3>₹{{ "{:,.2f}".format(total_fees) }}</h3>
+                <p>Total Fees</p>
+            </div>
+            <div class="stat-box paid">
+                <h3>₹{{ "{:,.2f}".format(total_paid) }}</h3>
+                <p>Total Paid</p>
+            </div>
+            <div class="stat-box balance">
+                <h3>₹{{ "{:,.2f}".format(total_balance) }}</h3>
+                <p>Outstanding</p>
+            </div>
+        </div>
+
+        <!-- Student Records Table -->
+        <div class="table-section">
+            <h2>📋 Student Payment Records ({{ paid_count }}/{{ total_students }} Paid)</h2>
+
+            {% if students %}
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Student Name</th>
+                        <th>Fee Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Paid Date</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ student.name }}</strong></td>
+                        <td class="amount amount-fee">₹{{ "{:,.2f}".format(student.fee_amount) }}</td>
+                        <td class="amount amount-paid">₹{{ "{:,.2f}".format(student.paid_amount) }}</td>
+                        <td>
+                            {% if student.paid_date %}
+                            {{ student.paid_date.strftime('%d-%m-%Y') }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td class="amount {{ 'amount-zero' if student.balance == 0 else 'amount-balance' }}">
+                            ₹{{ "{:,.2f}".format(student.balance) }}
+                        </td>
+                        <td>
+                            <span
+                                class="status-badge {{ 'status-done' if student.paid_status == 'Done' else 'status-pending' }}">
+                                {{ student.paid_status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Summary Row -->
+                    <tr class="summary-row">
+                        <td colspan="2"><strong>TOTAL</strong></td>
+                        <td class="amount">₹{{ "{:,.2f}".format(total_fees) }}</td>
+                        <td class="amount amount-paid">₹{{ "{:,.2f}".format(total_paid) }}</td>
+                        <td>-</td>
+                        <td class="amount amount-balance">₹{{ "{:,.2f}".format(total_balance) }}</td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 30px; color: #64748b;">No student records found.</p>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div class="report-footer">
+            <p>This report was generated by <strong>Tuition Fee Manager</strong></p>
+            <p>© 2026 - All Rights Reserved</p>
+        </div>
+    </div>
+</body>
+
+</html>

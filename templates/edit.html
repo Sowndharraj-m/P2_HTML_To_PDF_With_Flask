@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student - Tuition Fee Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <h1>Tuition Fee Manager</h1>
+            </div>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                ← Back to Dashboard
+            </a>
+        </header>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <div class="form-header">
+                <h2>✏️ Edit Student</h2>
+                <p>Update {{ student.name }}'s tuition fee details</p>
+            </div>
+
+            <form action="{{ url_for('edit_student', id=student.id) }}" method="POST" class="student-form">
+                <div class="form-group">
+                    <label for="name">
+                        <span class="label-icon">👤</span>
+                        Student Name
+                    </label>
+                    <input type="text" id="name" name="name" value="{{ student.name }}" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fee_amount">
+                            <span class="label-icon">💰</span>
+                            Total Fee Amount (₹)
+                        </label>
+                        <input type="number" id="fee_amount" name="fee_amount" value="{{ student.fee_amount }}"
+                            step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paid_amount">
+                            <span class="label-icon">💵</span>
+                            Paid Amount (₹)
+                        </label>
+                        <input type="number" id="paid_amount" name="paid_amount" value="{{ student.paid_amount }}"
+                            step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="paid_date">
+                        <span class="label-icon">📅</span>
+                        Payment Date
+                    </label>
+                    <input type="date" id="paid_date" name="paid_date"
+                        value="{{ student.paid_date.strftime('%Y-%m-%d') if student.paid_date else '' }}">
+                </div>
+
+                <div class="balance-preview">
+                    <div class="preview-icon">📊</div>
+                    <div class="preview-info">
+                        <span>Current Status:</span>
+                        <strong class="{{ 'status-done' if student.paid_status == 'Done' else 'status-pending' }}">
+                            {{ student.paid_status }}
+                        </strong>
+                    </div>
+                    <div class="preview-info">
+                        <span>Balance Amount:</span>
+                        <strong id="balance-preview">₹{{ "{:,.2f}".format(student.balance) }}</strong>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        💾 Save Changes
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
+                        ❌ Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Calculate balance preview
+        const feeInput = document.getElementById('fee_amount');
+        const paidInput = document.getElementById('paid_amount');
+        const balancePreview = document.getElementById('balance-preview');
+
+        function updateBalance() {
+            const fee = parseFloat(feeInput.value) || 0;
+            const paid = parseFloat(paidInput.value) || 0;
+            const balance = Math.max(0, fee - paid);
+            balancePreview.textContent = '₹' + balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        feeInput.addEventListener('input', updateBalance);
+        paidInput.addEventListener('input', updateBalance);
+    </script>
+</body>
+
+</html>
